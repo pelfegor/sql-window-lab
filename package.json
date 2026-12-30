@@ -1,0 +1,12 @@
+{
+  "name": "okna-sql",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node smoke.cjs"
+  },
+  "dependencies": {
+    "sql.js": "1.17.0"
+  }
+}

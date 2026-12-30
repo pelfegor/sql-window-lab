@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Исправьте запросы SQL на данных с повторами и пропущенными днями. Сравните ROWS, RANGE, GROUPS и EXCLUDE на живых примерах SQLite с проверкой по строкам.">
+<title>Окна SQL — тренажёр оконных функций с проверкой в браузере</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="limit bar"><div class="brand"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Окна SQL</div><span class="edition">@@EDITION@@</span>
+<div class="actions"><span id="score"></span><button id="menu" aria-haspopup="dialog">Все задачи ☰</button></div></div></header>
+<main class="limit">
+<noscript>Для выполнения запросов включите JavaScript в браузере. Сервер базы данных не нужен.</noscript>
+<div class="nav"><div class="kicker" id="kicker"></div><div><button id="prev" aria-label="Предыдущая задача">←</button> <button id="next">Дальше →</button></div></div>
+<h1 id="title"></h1>
+<p id="goal"></p>
+<div class="grid">
+<section class="left">
+<div class="editor">
+<div class="editorbar"><span class="dots" aria-hidden="true">● ● ●</span><strong>Исправьте запрос</strong><span id="engine">SQLite</span></div>
+<div class="code"><pre id="nums" aria-hidden="true"></pre><textarea id="query" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Ваш запрос SQL" maxlength="5000" wrap="off"></textarea></div>
+<div class="runbar"><button id="run">▶ &nbsp; Проверить</button><small>Ctrl / ⌘ + Enter</small><button id="reset">Исходный запрос</button></div>
+</div>
+<div id="feedback" role="status" aria-live="polite"></div>
+<details id="hint"><summary>Подсказка</summary><p></p></details>
+<details id="answer"><summary>Разбор и решение</summary><p></p><pre></pre><button id="copy">Вставить решение</button></details>
+</section>
+<section class="data">
+<div class="datahead"><strong>Таблица <code>ops</code></strong><button id="help" aria-label="Описание столбцов и правила">Справка &nbsp;?</button></div>
+<div id="sets"></div>
+<div class="tablewrap"><table><thead><tr><th>id</th><th>shop</th><th>day</th><th>amount</th><th>Ваше</th><th>Эталон</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="legend"><span><i></i> В расчёте эталона</span><span><i></i> Выбрано</span><span><i></i> Ошибка</span></div>
+<div class="frame"><div id="label"></div><div id="tiles"></div><p id="numbers"></p></div>
+<p class="caption">Выберите строку, чтобы увидеть её окно. Значения на плитках — номера id.</p>
+</section>
+</div>
+<div class="notes"><b>Как решать</b><p>Исходный запрос содержит ошибку. Измените его так, чтобы на четырёх наборах данных совпали все значения. Верните по одной строке на операцию в формате <code>id, value</code>. Порядок выдачи любой.</p></div>
+@@OFFER@@
+<footer><span id="saved">Прогресс хранится в этом браузере</span><span><a href="https://github.com/pelfegor/sql-window-lab/issues" rel="noreferrer" target="_blank">Сообщить об ошибке</a> · <button id="about">О тренажёре</button></span></footer>
+</main>
+<dialog id="modal" aria-labelledby="heading"><div class="dialoghead"><h2 id="heading"></h2><button id="close" aria-label="Закрыть">✕</button></div><div id="body"></div></dialog>
+<template id="rules">
+<p>В таблице <code>ops</code> каждая строка — операция магазина. <b>id</b> уникален во всей таблице. <b>shop</b> — код магазина, <b>day</b> — целый номер календарного дня, <b>amount</b> — целая сумма. Возврат отрицателен, нулевая операция тоже занимает строку.</p>
+<p>Для порядка операций используйте <code>day, id</code> по возрастанию. Для группировки равных дней внутри окна достаточно <code>day</code>. День без операций отсутствует в таблице.</p>
+<p><b>ROWS</b> считает записи, <b>GROUPS</b> — группы равных ключей. Числовой <b>RANGE</b> отмеряет расстояние по одному числовому ключу. <b>EXCLUDE</b> убирает строки из окна. <b>FILTER</b> выбирает, какие строки попадут в агрегат.</p>
+<p>Проверяется результат на четырёх наборах. Эквивалентность для любых данных и способ решения не проверяются. Введите один SELECT или WITH … SELECT без комментариев, параметров и рекурсии. Дробные числа сравниваются до округления с допуском меньше 0,000001. В таблице видно до 6 знаков после запятой. NULL и 0 различаются.</p>
+<p>После правки нажмите «Проверить». Если вычисление прервано, упростите запрос и повторите. Один неверный столбец или лишняя строка мешают зачёту. Справочник <a href="https://www.sqlite.org/windowfunctions.html" target="_blank" rel="noreferrer">SQLite</a>.</p>
+</template>
+<template id="info"><p>Версия 1.0 · @@EDITION@@. Запросы выполняются на устройстве. Тренажёр не отправляет их на сервер. Не вводите рабочие или персональные данные. Для внешних ссылок нужен интернет.</p>
+<p>Прогресс и последние запросы хранятся только в этом браузере, если разрешено локальное хранилище. При переименовании файла, очистке данных сайта или смене браузера прогресс может стать недоступен. В режиме без сохранения можно пройти все задачи за один сеанс.</p>
+<p>Для повторного запуска откройте страницу в актуальной настольной версии Chrome с JavaScript и WebAssembly. При сбое перезагрузите её. Вопросы об ошибках можно оставить в открытом разделе Issues без личных данных.</p>
+<p>@@TERMS@@</p><details><summary>SQLite и sql.js · MIT</summary><pre>@@LICENSE@@</pre></details></template>
+<script>/*APP*/</script>
+</body>
+</html>
