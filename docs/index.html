@@ -82,7 +82,75 @@ dialog{max-width:min(610px,94%);max-height:85vh;overflow:auto;border:1px solid v
 </section>
 </div>
 <div class="notes"><b>Как решать</b><p>Исходный запрос содержит ошибку. Измените его так, чтобы на четырёх наборах данных совпали все значения. Верните по одной строке на операцию в формате <code>id, value</code>. Порядок выдачи любой.</p></div>
-<section class="offer"><div><b>Полный практикум · 27 задач · 790 ₽</b><p>Ещё 24 задачи в одном файле для работы без сети. Продажи пока закрыты. Оплата не принимается.</p></div><a href="https://github.com/pelfegor/sql-window-lab/blob/main/PROGRAM.md" target="_blank" rel="noreferrer">Темы и пример ↗</a></section>
+<style>
+#practice {padding:16px 18px;flex-wrap:wrap;gap:10px 18px}
+#practice h2 {font-size:17px;line-height:1.3}
+#practice p {max-width:66ch;margin-top:6px}
+#practice .response {padding:11px 14px;display:inline-block;background:#00654f;color:#fff;border-radius:9px;text-decoration:none}
+#practice .response:hover {background:#064b3c}
+#practice a {max-width:100%}
+#practice .links {display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+#practice small {display:block;font-size:12px;line-height:1.45}
+#feedback.good + #practice {margin:12px 0 16px;border-color:#a7cbbc}
+#onward {background:#d7f4e5;color:#004b3a;padding:9px 12px;margin:10px 0 0;display:block}
+#onward[hidden] {display:none}
+@media(max-width:600px){
+  #practice {padding:15px}
+  #practice h2 {font-size:16px}
+  #practice .links {gap:13px}
+  #query,#nums {font-size:16px;line-height:1.4}
+  .code {padding-right:5px}
+  .runbar button {min-height:44px}
+  #sets button {min-height:40px}
+  #tiles button {min-width:35px;min-height:38px}
+  #query {overscroll-behavior-x:contain}
+}
+@media(max-width:360px){
+  .actions {gap:4px}
+  .runbar {padding:7px 4px}
+  #run,#reset {padding:8px}
+  .brand {font-size:17px}
+  .editorbar .dots {display:none}
+  .kicker {font-size:9px}
+  #menu {padding:6px}
+  .nav button {padding:6px}
+}
+</style>
+<section id="practice" class="offer" aria-labelledby="price">
+  <div>
+    <h2 id="price">Продолжили бы практику за 790 ₽?</h2>
+    <p>В полном архиве 27 задач, включая эти три. В 24 новых задачах вы найдёте ошибки в расчётах по дням, сменам и возвратам. Для компьютера, без интернета и подписки.</p>
+  </div>
+  <div class="links">
+    <a class="response" href="https://forms.yandex.ru/u/6b354ac87229daa4685bb2d4/" target="_blank" rel="noopener noreferrer">Ответить о цене ↗</a>
+    <a href="https://github.com/pelfegor/sql-window-lab/blob/main/PROGRAM.md" target="_blank" rel="noopener noreferrer">Программа и пример ↗</a>
+  </div>
+  <small>Продажи закрыты. Опрос в Яндекс Формах добровольный, без входа, контактов и оплаты. Можно пропустить вопрос об источнике.</small>
+</section>
+<script>
+(()=>{
+  const card=document.getElementById('practice'),feedback=document.getElementById('feedback');
+  const after=document.createComment('practice');
+  card.after(after);
+  const onward=document.createElement('button');
+  onward.id='onward';
+  onward.onclick=()=>document.getElementById('next').click();
+  new MutationObserver(()=>{
+    if(feedback.classList.contains('good')){
+      onward.textContent=document.getElementById('next').textContent;
+      feedback.append(onward);
+      feedback.after(card);
+    }else if(card.parentNode!==after.parentNode){
+      after.before(card);
+    }
+  }).observe(feedback,{attributeFilter:['class']});
+  document.addEventListener('DOMContentLoaded',()=>{
+    const match=/^#task-([1-3])$/.exec(location.hash);
+    if(match && +match[1]-1!==pos)openTask(+match[1]-1);
+  });
+})();
+</script>
+
 <footer><span id="saved">Прогресс хранится в этом браузере</span><span><a href="https://github.com/pelfegor/sql-window-lab/issues" rel="noreferrer" target="_blank">Сообщить об ошибке</a> · <button id="about">О тренажёре</button></span></footer>
 </main>
 <dialog id="modal" aria-labelledby="heading"><div class="dialoghead"><h2 id="heading"></h2><button id="close" aria-label="Закрыть">✕</button></div><div id="body"></div></dialog>
@@ -93,7 +161,7 @@ dialog{max-width:min(610px,94%);max-height:85vh;overflow:auto;border:1px solid v
 <p>Проверяется результат на четырёх наборах. Эквивалентность для любых данных и способ решения не проверяются. Введите один SELECT или WITH … SELECT без комментариев, параметров и рекурсии. Дробные числа сравниваются до округления с допуском меньше 0,000001. В таблице видно до 6 знаков после запятой. NULL и 0 различаются.</p>
 <p>После правки нажмите «Проверить». Если вычисление прервано, упростите запрос и повторите. Один неверный столбец или лишняя строка мешают зачёту. Справочник <a href="https://www.sqlite.org/windowfunctions.html" target="_blank" rel="noreferrer">SQLite</a>.</p>
 </template>
-<template id="info"><p>Версия 1.0.1 · Открытая практика · 3 задачи. Запросы выполняются на устройстве. Тренажёр не отправляет их на сервер. Не вводите рабочие или персональные данные. Для внешних ссылок нужен интернет.</p>
+<template id="info"><p>Версия 1.0.2 · Открытая практика · 3 задачи. Запросы выполняются на устройстве. Тренажёр не отправляет их на сервер. Не вводите рабочие или персональные данные. Для внешних ссылок нужен интернет.</p>
 <p>Прогресс и последние запросы хранятся только в этом браузере, если разрешено локальное хранилище. При переименовании файла, очистке данных сайта или смене браузера прогресс может стать недоступен. В режиме без сохранения можно пройти все задачи за один сеанс.</p>
 <p>Для повторного запуска откройте страницу в актуальной настольной версии Chrome с JavaScript и WebAssembly. При сбое перезагрузите её. Вопросы об ошибках можно оставить в открытом разделе Issues без личных данных.</p>
 <p>Три открытые задачи. <a href="https://github.com/pelfegor/sql-window-lab" rel="noreferrer" target="_blank">Исходный код на GitHub</a>.</p><details><summary>SQLite и sql.js · MIT</summary><pre>MIT license

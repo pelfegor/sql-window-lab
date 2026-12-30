@@ -8,8 +8,8 @@ const engine=read(base+'dist/sql-wasm-browser.js')+'\n'+read('src/check.js')+
 fs.mkdirSync('dist',{recursive:true});
 function build(){
  const app='const engine='+serialize(engine)+',sets='+serialize(sets)+',tasks='+serialize(tasks)+',schema='+serialize(schema)+';\n'+read('src/ui.js');
- const offer='<section class="offer"><div><b>Полный практикум · 27 задач · 790 ₽</b><p>Ещё 24 задачи в одном файле для работы без сети. Продажи пока закрыты. Оплата не принимается.</p></div><a href="https://github.com/pelfegor/sql-window-lab/blob/main/PROGRAM.md" target="_blank" rel="noreferrer">Темы и пример ↗</a></section>';
- const html=read('src/index.html').replace('/*STYLE*/',()=>read('src/style.css')).replaceAll('@@EDITION@@','Открытая практика · 3 задачи').replace('@@OFFER@@',offer).replace('@@TERMS@@','Три открытые задачи. <a href="https://github.com/pelfegor/sql-window-lab" rel="noreferrer" target="_blank">Исходный код на GitHub</a>.').replace('@@LICENSE@@',()=>read(base+'LICENSE')).replace('/*APP*/',()=>app);
+ const offer=read('src/try.html');
+ const html=read('src/index.html').replace('Версия 1.0.1','Версия 1.0.2').replace('/*STYLE*/',()=>read('src/style.css')).replaceAll('@@EDITION@@','Открытая практика · 3 задачи').replace('@@OFFER@@',offer).replace('@@TERMS@@','Три открытые задачи. <a href="https://github.com/pelfegor/sql-window-lab" rel="noreferrer" target="_blank">Исходный код на GitHub</a>.').replace('@@LICENSE@@',()=>read(base+'LICENSE')).replace('/*APP*/',()=>app);
  fs.writeFileSync(path.join('dist','index.html'),html);
 }
 build();
