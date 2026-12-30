@@ -60,9 +60,18 @@
       after.before(card);
     }
   }).observe(feedback,{attributeFilter:['class']});
-  document.addEventListener('DOMContentLoaded',()=>{
+  const followLink=()=>{
     const match=/^#task-([1-3])$/.exec(location.hash);
     if(match && +match[1]-1!==pos)openTask(+match[1]-1);
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    followLink();
+    window.addEventListener('hashchange',followLink);
+    new MutationObserver(()=>{
+      const hash='#task-'+(pos+1);
+      if(location.hash===hash)return;
+      try{history.replaceState(history.state,'',hash)}catch{}
+    }).observe(document.getElementById('title'),{childList:true});
   });
 })();
 </script>
