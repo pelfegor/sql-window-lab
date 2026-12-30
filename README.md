@@ -1,6 +1,8 @@
 # Окна SQL
 
-[Открыть три задачи в браузере](https://pelfegor.github.io/sql-window-lab/)
+[Открыть три задачи в браузере](https://raw.githack.com/pelfegor/sql-window-lab/main/docs/index.html)
+
+Если сервис просмотра GitHub показывает уведомление об источнике файла, кнопка «Open the page» открывает тренажёр. Есть и [файл для работы без сети](https://raw.githubusercontent.com/pelfegor/sql-window-lab/main/docs/index.html).
 
 Для аналитиков и разработчиков, которые знают SELECT и хотят разобраться с границами окон. В исходном запросе есть ошибка. Найдите её, исправьте код и проверьте ответ на четырёх наборах данных. Регистрация не нужна.
 
