@@ -1,6 +1,6 @@
 # Окна SQL
 
-[Открыть три задачи в браузере](https://raw.githack.com/pelfegor/sql-window-lab/main/docs/index.html)
+[Открыть три задачи в браузере](https://rawcdn.githack.com/pelfegor/sql-window-lab/dc1ca451f6d2c4bcb46b0898a84950b5b76484fa/docs/index.html)
 
 Если сервис просмотра GitHub показывает уведомление об источнике файла, кнопка «Open the page» открывает тренажёр. Есть и [файл для работы без сети](https://raw.githubusercontent.com/pelfegor/sql-window-lab/main/docs/index.html).
 
@@ -23,6 +23,8 @@
 ## Полный практикум
 
 [Программа 27 задач и дополнительный пример](PROGRAM.md) · планируемая цена 790 ₽ за один файл, без подписки. Продажи пока закрыты. Оплату и предзаказы не принимаем.
+
+[Купили бы вы такой практикум за 790 ₽?](https://forms.yandex.ru/u/6b354ac87229daa4685bb2d4/) Один добровольный вопрос без заказа, оплаты и полей для контактов.
 
 ## Обратная связь и сборка
 
