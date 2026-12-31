@@ -1,0 +1,76 @@
+name: Publish SQLite exercises
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**']
+  workflow_dispatch:
+    inputs:
+      notify_last_value:
+        description: 'Notify IndexNow only for new or changed LAST_VALUE content'
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'pelfegor/sql-window-lab' && github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: https://pelfegor.github.io/sql-window-lab/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stage the public files
+        shell: bash
+        run: |
+          set -eu
+          test -z "$(find docs -type l -print)"
+          mkdir -p site/last-value
+          cp docs/index.html site/
+          cp docs/last-value/{index.html,last-value.sql} site/last-value/
+      - name: Prepare a temporary verification file for this directory
+        if: github.event_name == 'workflow_dispatch' && inputs.notify_last_value && github.run_attempt == 1
+        shell: bash
+        run: |
+          set -eu
+          value=$(openssl rand -hex 20)
+          echo "::add-mask::$value"
+          printf %s "$value" > "$RUNNER_TEMP/marker"
+          printf %s "$value" > "site/last-value/$value.txt"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+          retention-days: 1
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Check the served files before notifying IndexNow
+        if: github.event_name == 'workflow_dispatch' && inputs.notify_last_value && github.run_attempt == 1
+        shell: bash
+        run: |
+          set -eu
+          dir=https://pelfegor.github.io/sql-window-lab/last-value/
+          key=$(cat "$RUNNER_TEMP/marker")
+          echo "::add-mask::$key"
+          for pause in 0 8 16 32; do
+            sleep "$pause"
+            if curl -qfsS --max-time 12 "$dir" | cmp -s - docs/last-value/index.html &&
+               curl -qfs --max-time 12 "$dir$key.txt" | cmp -s - "$RUNNER_TEMP/marker"; then
+              echo 'Verified live page and marker. Sending one change notification.'
+              status=$(curl -qsS -G --max-time 25 -o /dev/null -w '%{http_code}' \
+                --data-urlencode "url=$dir" --data-urlencode "key=$key" \
+                --data-urlencode "keyLocation=$dir$key.txt" https://api.indexnow.org/indexnow)
+              echo "IndexNow HTTP $status"
+              [[ $status == 200 || $status == 202 ]]
+              exit
+            fi
+          done
+          echo 'No matching live page and marker. No notification sent.'
+          exit 1
