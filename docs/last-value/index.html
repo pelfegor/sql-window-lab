@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Задача по SQLite. Почему LAST_VALUE возвращает текущий статус заказа? Сравните три рамки окна и проверьте запрос на двух событиях в одну минуту.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Почему LAST_VALUE возвращает текущее значение? Задача SQL с разбором</title>
+<link rel="canonical" href="https://pelfegor.github.io/sql-window-lab/last-value/">
+<style>
+*{box-sizing:border-box}
+:root{font:17px/1.48 system-ui,sans-serif;color:#142d35;background:#f6f6ee;--teal:#046454;--rule:#cbd4ce}
+body{margin:auto;max-width:770px;padding:22px clamp(14px,4vw,32px) 50px}
+header,footer{font-size:.85rem;color:#506064}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:12px}
+a{color:var(--teal);text-underline-offset:3px}header a{font-weight:800;text-decoration:none}
+h1{font-size:clamp(1.75rem,5.5vw,2.48rem);line-height:1.15;letter-spacing:-.035em;margin:24px 0 12px}
+h2{font-size:1.2rem;line-height:1.26;margin:26px 0 12px}
+p{margin:10px 0 15px}
+pre{border-radius:12px;padding:16px;background:#132e38;color:#fff;font:clamp(.8rem,2.3vw,.94rem)/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+code{font-size:.94em}pre span{color:#94f2d0}
+nav{display:flex;flex-wrap:wrap;gap:7px}
+button,.go{display:inline-block;cursor:pointer;font:inherit;font-size:.92rem;padding:10px 14px;min-height:44px;border:1px solid var(--teal);background:white;border-radius:10px;color:var(--teal)}
+button[aria-pressed=true],.go{background:var(--teal);color:white}
+.go{text-decoration:none;font-weight:650}
+:focus-visible{outline:3px solid #b24916;outline-offset:3px}
+table{margin-top:14px;border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:9px;text-align:left;border-bottom:1px solid var(--rule)}
+th{font-size:.85rem}
+tbody tr{background:white}
+tr.in{background:#d9f3e8}
+tr.last td:nth-child(3){font-weight:bold;color:#044c3e;text-decoration:underline;text-underline-offset:4px}
+tr.now{box-shadow:inset 4px 0 #ad4417}
+td button{padding:7px 10px;min-width:44px}
+td button[aria-pressed=true]{background:#993d12;border-color:#993d12}
+.hint,small{font-size:.88rem;color:#42565b}
+#finding{background:white;border:1px solid var(--rule);border-radius:10px;padding:14px;margin:12px 0}
+#target{font-size:1.07rem;font-weight:730}
+#why{margin:4px 0 0}
+details{margin:15px 0}
+summary{color:var(--teal);cursor:pointer;font-weight:650;padding:8px 0}
+footer{border-top:1px solid var(--rule);margin-top:30px;padding-top:14px}
+@media(max-width:490px){:root{font-size:16px}th,td{padding:6px 4px}td:first-child{padding-left:8px}nav button{flex:1;padding:6px;font-size:.86rem}pre{padding:11px}}
+</style>
+</head>
+<body>
+<header><a href="../">Окна SQL</a><span>SQLite · задание на 2 минуты</span></header>
+<main>
+<h1>Почему LAST_VALUE возвращает текущий статус?</h1>
+<p>Все события произошли за один день. В 09:30 заказ № 41 выдали и в ту же минуту приняли возврат. В отчёте рядом с <strong>каждым</strong> событием нужен последний статус заказа за день. При совпадении времени позже произошло событие с бо́льшим id.</p>
+<pre id="query">LAST_VALUE(status) OVER (
+  PARTITION BY ticket
+  ORDER BY tm, id
+<span id="frame"></span>) AS итог</pre>
+<h2>Как получить «возврат» во всех строках?</h2>
+<nav aria-label="Выберите конец рамки">
+<button aria-pressed="true">По умолчанию</button>
+<button aria-pressed="false">Следующая строка</button>
+<button aria-pressed="false">Конец заказа</button>
+</nav>
+<p class="hint" id="legend">Нажмите на id, чтобы выбрать текущую строку. Зелёным отмечена рамка окна. Итог берётся из подчёркнутой ячейки.</p>
+<table aria-label="События заказа 41 и итог запроса" aria-describedby="legend">
+<thead><tr><th>id</th><th>Время</th><th>Статус</th><th>Итог</th></tr></thead>
+<tbody>
+<tr class="in last now"><td><button aria-pressed="true">1</button></td><td>09:00</td><td>создан</td><td>создан</td></tr>
+<tr><td><button aria-pressed="false">3</button></td><td>09:10</td><td>оплачен</td><td>оплачен</td></tr>
+<tr><td><button aria-pressed="false">4</button></td><td>09:30</td><td>выдан</td><td>выдан</td></tr>
+<tr><td><button aria-pressed="false">6</button></td><td>09:30</td><td>возврат</td><td>возврат</td></tr>
+</tbody>
+</table>
+<div id="finding" role="status"><div id="target"></div><p id="why"></p></div>
+<noscript>Для переключения рамки нужен JavaScript. Готовый запрос и разбор доступны ниже без него.</noscript>
+<details>
+<summary>Разбор и полный запрос</summary>
+<p>При сортировке рамка по умолчанию в SQLite заканчивается на последней строке с теми же ключами сортировки, что у текущей. Здесь пара <code>tm, id</code> уникальна. Поэтому на первой строке LAST_VALUE видит только «создан».</p>
+<p>Укажите конец всего раздела. Тогда на каждом шаге последнее событие заказа № 41 имеет id 6.</p>
+<pre>SELECT id, ticket, tm, status,
+  LAST_VALUE(status) OVER (
+    PARTITION BY ticket
+    ORDER BY tm, id
+    ROWS BETWEEN UNBOUNDED PRECEDING
+             AND UNBOUNDED FOLLOWING
+  ) AS итог
+FROM events
+ORDER BY ticket, tm, id;</pre>
+<p>Если убрать id из окна, порядок двух записей в 09:30 останется неопределённым. Даже с полной рамкой запрос может выбрать «выдан». Проверьте свой запрос ещё раз, сдвинув возврат на минуту раньше. Теперь последним должен стать статус «выдан».</p>
+<a href="https://www.sqlite.org/windowfunctions.html#frame_specifications" rel="noreferrer">Как SQLite определяет рамку окна</a>
+</details>
+<h2>Проверьте себя на втором заказе</h2>
+<p>В файле есть ещё один заказ, три варианта запроса и проверка с NULL. Запускайте в SQLite целиком. Все данные внутри, таблицы создавать не нужно.</p>
+<p><a class="go" href="https://github.com/pelfegor/sql-window-lab/releases/download/last-value-1/last-value.sql" rel="noreferrer">Скачать last-value.sql · 2,3 КБ</a></p>
+<small>GitHub считает загрузки файла. <a href="https://github.com/pelfegor/sql-window-lab/blob/main/docs/last-value/last-value.sql" rel="noreferrer">Открыть текст без скачивания</a>.</small>
+<p><a href="../#task-1">Решить ещё три задачи с проверкой в браузере →</a></p>
+</main>
+<footer>Учебный пример проекта «Окна SQL» подготовлен с помощью ИИ и проверен в SQLite. Выбор строки и рамки остаётся в браузере.</footer>
+<script>
+const all = s => Array.from(document.querySelectorAll(s));
+const rows = all('tbody tr'), choices = all('nav button'), ids = all('td button');
+const byId = s => document.getElementById(s);
+const labels = rows.map(r=>r.cells[2].textContent);
+const endings = ['', '1 FOLLOWING', 'UNBOUNDED FOLLOWING'];
+let which=0, mode=0;
+function render(){
+  const end = n=>mode===0?n:mode===1?Math.min(n+1,rows.length-1):rows.length-1;
+  const stop=end(which);
+  byId('frame').textContent=mode?'  ROWS BETWEEN UNBOUNDED PRECEDING\n           AND '+endings[mode]+'\n':'';
+  choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i)));
+  rows.forEach((r,i)=>{
+    ids[i].setAttribute('aria-pressed',String(i===which));
+    r.classList.toggle('now',i===which);
+    r.classList.toggle('in',i<=stop);
+    r.classList.toggle('last',i===stop);
+    r.cells[3].textContent=labels[end(i)];
+  });
+  byId('target').textContent='Для id '+ids[which].textContent+' в рамке '+ids.slice(0,stop+1).map(b=>b.textContent).join(', ')+'. Итог — «'+labels[stop]+'».';
+  byId('why').textContent=[
+   'При уникальном порядке рамка по умолчанию заканчивается здесь же. Сравните строки 4 и 6.',
+   'У строки 4 уже верный ответ, но у строки 1 рамка доходит только до оплаты.',
+   'Верно. Для каждого события окно доходит до возврата. Другие заказы отделены через PARTITION BY.'
+  ][mode];
+}
+choices.forEach((b,i)=>b.onclick=()=>{mode=i;render()});
+ids.forEach((b,i)=>b.onclick=()=>{which=i;render()});
+render();
+</script>
+</body>
+</html>
